@@ -21,10 +21,11 @@ import uvicorn
 from fastapi import FastAPI
 
 import models
-from auth import TokenAuthMiddleware, AGENT_AUTH_TOKEN
+from auth import AGENT_AUTH_TOKEN, TokenAuthMiddleware
 
 try:
     import grpc
+
     import classify_pb2
     import classify_pb2_grpc
     GRPC_AVAILABLE = True

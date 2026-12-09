@@ -1,0 +1,10 @@
+target-version = "py39"
+
+# Generated protobuf/gRPC code -- do not edit, do not lint
+extend-exclude = [
+    "src/classify_pb2.py",
+    "src/classify_pb2_grpc.py",
+]
+
+[lint]
+ignore = ["BLE001", "UP006", "UP035", "UP045", "FA100"]

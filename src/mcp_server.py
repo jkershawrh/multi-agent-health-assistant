@@ -7,12 +7,12 @@ processing. All data is simulated for demo purposes.
 
 import logging
 import os
+from typing import Optional
 
 import uvicorn
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
-from typing import Optional
 
 logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"))
 logger = logging.getLogger("mcp-server")
@@ -162,9 +162,7 @@ def _check_drug_interactions(arguments: dict) -> dict:
     meds_lower = [m.split()[0].lower() for m in medications]
     found = []
     for (drug_a, drug_b), interaction in DRUG_INTERACTIONS.items():
-        if drug_a in meds_lower and drug_b in meds_lower:
-            found.append({"drugs": [drug_a, drug_b], **interaction})
-        elif drug_b in meds_lower and drug_a in meds_lower:
+        if drug_a in meds_lower and drug_b in meds_lower or drug_b in meds_lower and drug_a in meds_lower:
             found.append({"drugs": [drug_a, drug_b], **interaction})
     return {
         "medications_checked": medications,
