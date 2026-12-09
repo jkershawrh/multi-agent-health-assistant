@@ -7,7 +7,7 @@ services:
       - "8000:8000"
     environment:
       - AGENT_URLS=http://triage-agent:8001,http://clinical-agent:8002,http://scheduling-agent:8003
-      - SEMANTIC_ROUTER_ENDPOINT=llm-d-sc:50051
+      - SEMANTIC_ROUTER_ENDPOINT=${SEMANTIC_ROUTER_ENDPOINT:-}
       - MODEL_SIMPLE=qwen2.5:0.5b
       - MODEL_COMPLEX=qwen2.5:1.5b
       - AGENT_AUTH_TOKEN=${AGENT_AUTH_TOKEN:-}
@@ -27,8 +27,6 @@ services:
         condition: service_healthy
       ollama-pull:
         condition: service_completed_successfully
-      llm-d-sc:
-        condition: service_healthy
 
   ollama:
     image: ollama/ollama
@@ -143,6 +141,9 @@ services:
         condition: service_completed_successfully
 
   model-fetch:
+    # Part of the optional semantic-router profile. Downloads the llm-d-sc
+    # complexity classifier artifacts from Hugging Face into a shared volume.
+    profiles: ["semantic-router"]
     image: registry.access.redhat.com/ubi9/python-311:latest
     volumes:
       - sc_models:/models
@@ -174,6 +175,14 @@ services:
         "
 
   llm-d-sc:
+    # Optional semantic complexity classifier. Requires the sibling
+    # llm-d-semantic-classifier checkout (build context below) and the
+    # semantic-router profile:
+    #   SEMANTIC_ROUTER_ENDPOINT=llm-d-sc:50051 \
+    #     docker compose --profile semantic-router up -d
+    # Without the profile, the orchestrator reports semantic_routing: inactive
+    # and callers choose the workflow type explicitly.
+    profiles: ["semantic-router"]
     build:
       context: ../../../llm-d-semantic-classifier
       dockerfile: Containerfile

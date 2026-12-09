@@ -50,6 +50,9 @@ test-benchmarks: ## Stage 4 — Performance benchmarks against rubric
 test-publication: ## Stage 5 — README and repo structure validation
 	$(PYTEST) tests/publication/ -v --tb=short
 
+audit-claims: ## List public claims that still need evidence
+	$(PYTHON) tests/audit_claims.py
+
 # ── Aggregates ────────────────────────────────────────────────────────
 test-all: ## Run all stages sequentially (gated)
 	@echo "╔══════════════════════════════════════════╗"

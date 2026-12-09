@@ -1,3 +1,5 @@
+[![Lint and Test](https://github.com/jkershawrh/multi-agent-health-assistant/actions/workflows/ci.yaml/badge.svg)](https://github.com/jkershawrh/multi-agent-health-assistant/actions/workflows/ci.yaml)
+
 # Coordinate AI agents to assist healthcare workflows
 
 Deploy cooperating AI agents that discover, classify, and delegate tasks to support clinical and administrative workflows.
@@ -134,7 +136,7 @@ This quickstart can be deployed by a regular user with namespace-level permissio
 1. Clone the repository:
 
 ```bash
-git clone https://github.com/rh-ai-quickstart/multi-agent-health-assistant.git
+git clone https://github.com/jkershawrh/multi-agent-health-assistant.git
 cd multi-agent-health-assistant
 ```
 
@@ -158,7 +160,6 @@ cp .env.example .env
 ```bash
 podman compose up -d
 # Ollama will pull qwen2.5:0.5b and qwen2.5:1.5b on first start
-# llm-d-sc model artifacts are downloaded automatically
 # Verify all services are healthy
 curl http://localhost:8000/health   # Orchestrator
 curl http://localhost:8001/health   # Triage agent
@@ -166,6 +167,19 @@ curl http://localhost:8002/health   # Clinical agent
 curl http://localhost:8003/health   # Scheduling agent
 curl http://localhost:8004/health   # MCP tool server
 ```
+
+The optional semantic complexity classifier (`llm-d-sc`) is not started by
+default because it builds from a sibling `llm-d-semantic-classifier`
+checkout. To enable semantic routing, clone that repository next to this
+one and start the profile:
+
+```bash
+SEMANTIC_ROUTER_ENDPOINT=llm-d-sc:50051 \
+  podman compose --profile semantic-router up -d
+```
+
+Without it, the orchestrator reports `semantic_routing: inactive` and
+callers pass `workflow_type` explicitly.
 
 5. **Option C: Deploy to OpenShift with Helm**
 
